@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="A map of Singapore-linked people building cool stuff and exploring interesting ideas. Prototype with made-up people.">
+<style>
+/* Same base reset the artifact viewer adds */
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<title>The Kampong</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a transit-diagram map as the hero, a station card beside it, and a now-playing bar pinned to the bottom */
+:root {
+  --bg: #F3F5F1;
+  --surface: #FFFFFF;
+  --ink: #1A1F24;
+  --muted: #5D6670;
+  --rule: #DCE0DA;
+  --halo: #F3F5F1;
+  /* line colours: midcentury, a dash of colour */
+  --cm: #5E8F2A;  /* Climate */
+  --dp: #2D5BD7;  /* Deep tech */
+  --he: #D2462F;  /* Health */
+  --ed: #D9980F;  /* Education */
+  --cn: #8C4A9C;  /* Community */
+  --fs: #0F8F86;  /* Founder support */
+  --board: #18202B; --flap: #F2C14E; --flap-dim: #8C96A3; --board-rule: #2B3644;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "Figtree", "Helvetica Neue", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13171C; --surface: #1C2229; --ink: #ECEEF0; --muted: #9AA3AD; --rule: #2C343D; --halo: #13171C;
+    --cm: #86BD4B; --dp: #6A90F5; --he: #F06A52; --ed: #F0B73A; --cn: #B97BCB; --fs: #2FC2B6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13171C; --surface: #1C2229; --ink: #ECEEF0; --muted: #9AA3AD; --rule: #2C343D; --halo: #13171C;
+  --cm: #86BD4B; --dp: #6A90F5; --he: #F06A52; --ed: #F0B73A; --cn: #B97BCB; --fs: #2FC2B6;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 120px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.brand h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 5vw, 44px); line-height: 1; margin: 0; letter-spacing: -0.02em; }
+.brand p { margin: 6px 0 0; color: var(--muted); max-width: 52ch; }
+.proto { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border: 1px dashed var(--rule); border-radius: 4px; padding: 3px 7px; display: inline-block; margin-top: 8px; }
+
+.tabs { display: inline-flex; background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 4px; gap: 4px; }
+.tabs button { font: 600 14px var(--body); border: 0; background: transparent; color: var(--muted); padding: 8px 18px; border-radius: 999px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+
+button:focus-visible, .chip:focus-visible { outline: 2px solid var(--dp); outline-offset: 2px; }
+
+.helpbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.helpbar .lbl { font-weight: 600; margin-right: 4px; }
+.chip { font: 500 13px var(--body); border: 1px solid var(--rule); background: var(--surface); color: var(--ink); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.changi { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; background: var(--board); color: var(--flap); border-radius: 14px; padding: 16px; }
+@media (max-width: 760px) { .changi { grid-template-columns: minmax(0, 1fr); } }
+.changi h3 { font: 700 11px var(--mono); letter-spacing: .14em; color: var(--flap-dim); margin: 0 0 8px; display: flex; justify-content: space-between; gap: 8px; }
+.changi .intro-line { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.changi .intro-line b { font: 800 20px var(--display); color: var(--flap); letter-spacing: .02em; }
+.changi .intro-line span { color: var(--flap-dim); font-size: 13px; }
+.rows { display: flex; flex-direction: column; }
+.row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: center; font: 700 14px var(--mono); text-transform: uppercase; letter-spacing: .05em;
+  background: transparent; color: var(--flap); border: 0; border-top: 1px solid var(--board-rule); padding: 8px 6px; text-align: left; cursor: pointer; border-radius: 4px; }
+.row:hover { background: var(--board-rule); }
+.row[aria-pressed="true"] { background: var(--flap); color: var(--board); }
+.row .n { font-variant-numeric: tabular-nums; }
+.row .meta { color: var(--flap-dim); font-weight: 500; text-transform: none; letter-spacing: 0; font-family: var(--body); font-size: 12.5px; }
+.row[aria-pressed="true"] .meta { color: var(--board); }
+.row.arr { grid-template-columns: minmax(0, 1fr) auto; }
+.changi .fine { font-size: 12px; color: var(--flap-dim); margin: 8px 0 0; }
+.stn text .iata { font: 700 10px var(--mono); fill: var(--muted); letter-spacing: .04em; }
+.home-note { font-size: 13.5px; background: var(--bg); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 12px; }
+.mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+@media (max-width: 900px) { .mapgrid { grid-template-columns: minmax(0, 1fr); } }
+
+.mapbox { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; min-width: 0; }
+.mapscroll { overflow-x: auto; }
+svg.map { display: block; width: 100%; min-width: 700px; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 16px 14px; border-top: 1px solid var(--rule); }
+.leg { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.leg .bar { width: 22px; height: 6px; border-radius: 3px; }
+.leg button { font: 600 12px var(--body); border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 999px; padding: 2px 9px; cursor: pointer; }
+.leg button:hover { border-color: var(--ink); }
+
+.line-path { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s; }
+.stn { cursor: pointer; }
+.stn circle.dot { fill: var(--surface); stroke-width: 4; transition: opacity .2s; }
+.stn.ix circle.dot { stroke: var(--ink); stroke-width: 4; }
+.stn text { font: 600 12.5px var(--body); fill: var(--ink); paint-order: stroke; stroke: var(--halo); stroke-width: 4px; stroke-linejoin: round; }
+.stn.sel circle.ring { stroke: var(--ink); stroke-width: 2; fill: none; }
+.stn.dim, .line-path.dim { opacity: .18; }
+.stn.hit circle.dot { stroke-width: 6; }
+.stn:focus { outline: none; }
+.stn:focus-visible circle.dot { stroke: var(--dp); }
+.zone.dim { opacity: .3; }
+.zone rect { fill: url(#hatch); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 6; }
+.zone .zt { font: 700 12px var(--mono); letter-spacing: .1em; fill: var(--ink); }
+.zone .zs { font: 500 12.5px var(--body); fill: var(--muted); }
+.hatch-line { stroke: var(--rule); }
+.stn.ys circle.dot { stroke: var(--muted); stroke-dasharray: 4 3; stroke-width: 2.5; }
+.leg .bar.dash { background: repeating-linear-gradient(90deg, var(--muted) 0 5px, transparent 5px 8px) !important; height: 4px; }
+.pulse { fill: none; stroke-width: 2; animation: pulse 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pulse { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; opacity: .6; } }
+
+/* person card (used in the side panel and in shuffle) */
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.codes { display: flex; gap: 6px; flex-wrap: wrap; }
+.code { font: 700 12px var(--mono); color: #fff; padding: 3px 8px; border-radius: 5px; letter-spacing: .02em; }
+.card h2 { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.05; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.city { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.field h3 { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 4px; }
+.field p { margin: 0; }
+.helps { display: flex; flex-wrap: wrap; gap: 6px; }
+.helps span { font-size: 12.5px; border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; }
+.moments { display: flex; flex-direction: column; gap: 8px; }
+.moment { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px; border-radius: 10px; border: 1px solid var(--rule); }
+.moment.playing { border-color: var(--ink); }
+.play { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); cursor: pointer; display: grid; place-items: center; }
+.play svg { width: 14px; height: 14px; fill: currentColor; }
+.mt { font-weight: 600; font-size: 14px; line-height: 1.3; }
+.ms { font-size: 12px; color: var(--muted); }
+.new { font: 700 10px var(--mono); letter-spacing: .06em; color: var(--bg); background: var(--he); border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 1px; }
+.nom { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.intro { font: 600 13px var(--body); border: 1px solid var(--ink); background: transparent; color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.intro-note { font-size: 13px; color: var(--muted); }
+
+/* shuffle */
+.shuffle { max-width: 620px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.shuffle .card h2 { font-size: 40px; }
+.shuf-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.big { font: 600 15px var(--body); border-radius: 999px; padding: 11px 22px; cursor: pointer; border: 1px solid var(--ink); }
+.big.primary { background: var(--ink); color: var(--bg); }
+.big.ghost { background: transparent; color: var(--ink); }
+.shuf-note { text-align: center; color: var(--muted); font-size: 13px; }
+
+/* now playing */
+.np { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--rule);
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); z-index: 20; }
+.np-in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.np-btns { display: flex; gap: 6px; }
+.np-btns button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.np-btns button.main { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.np-btns svg { width: 15px; height: 15px; fill: currentColor; }
+.np-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-bar { height: 4px; background: var(--rule); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.np-bar i { display: block; height: 100%; width: 0; background: var(--ink); }
+.np-time { font: 500 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .np-time { display: none; } .np-in { grid-template-columns: auto minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>The Kampong</h1>
+      <p>Singapore-linked people doing hard things, and helping each other do them.</p>
+      <span class="proto">Prototype · 36 made-up people · simulated audio</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button id="tab-map" role="tab" aria-selected="true" data-view="map">Map</button>
+      <button id="tab-shuffle" role="tab" aria-selected="false" data-view="shuffle">Meet someone</button>
+    </div>
+  </header>
+
+  <section id="view-map" class="mapview" style="display:flex;flex-direction:column;gap:14px">
+    <div class="helpbar" id="helpbar"><span class="lbl">I need help with</span></div>
+    <div class="changi" id="changi"></div>
+    <div class="mapgrid">
+      <div class="mapbox">
+        <div class="mapscroll"><svg class="map" id="map" viewBox="0 0 1000 720" role="img" aria-label="Transit-style map of people, grouped into lines by field"></svg></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div id="panel"></div>
+    </div>
+  </section>
+
+  <section id="view-shuffle" class="shuffle" hidden>
+    <div id="shufcard"></div>
+    <div class="shuf-actions">
+      <button class="big primary" id="shuf-next">Meet someone else</button>
+      <button class="big ghost" id="shuf-map">See them on the map</button>
+    </div>
+    <p class="shuf-note">Random order, every time. No one is ranked.</p>
+  </section>
+</div>
+
+<div class="np" aria-live="polite">
+  <div class="np-in">
+    <div class="np-btns">
+      <button class="main" id="np-play" aria-label="Play"></button>
+      <button id="np-next" aria-label="Next moment"><svg viewBox="0 0 16 16"><path d="M2 2l8 6-8 6zM11 2h3v12h-3z"/></svg></button>
+    </div>
+    <div style="min-width:0">
+      <div class="np-title" id="np-title">Nothing playing yet</div>
+      <div class="np-sub" id="np-sub">Tap a moment, or ride a line to hear one voice from each station.</div>
+      <div class="np-bar"><i id="np-prog"></i></div>
+    </div>
+    <div class="np-time" id="np-time">0:00 / 0:00</div>
+  </div>
+</div>
+
+<script>
+// ---------- Data (all made up) ----------
+const LINES = {
+  CM: { name: 'Climate',          color: 'var(--cm)', stops: ['tan','arjun','nurul','mei','lucas','grace','hafiz'] },
+  DP: { name: 'Deep tech',        color: 'var(--dp)', stops: ['ethan','siti','mei','kevin','farid'] },
+  HE: { name: 'Health',           color: 'var(--he)', stops: ['rachel','priyanka','ben','farid','aisha','jon','clara'] },
+  ED: { name: 'Education',        color: 'var(--ed)', stops: ['daniel','hannah','priyanka','ravi','joanne'] },
+  CN: { name: 'Community',        color: 'var(--cn)', stops: ['marcus','ravi','fatimah','sean','liting','zack','amira'] },
+  FS: { name: 'Founder support',  color: 'var(--fs)', stops: ['victor','grace','elaine','jon','liting','kumar'] },
+  // Not a line: an open area for people still exploring ideas. No track, no order.
+  YS: { name: 'Yishun', color: 'var(--muted)', open: true, stops: ['jasmine','irfan','wenhui','nikhil','chloe','samuel'] },
+};
+
+const HELP = ['Fundraising','Hiring','First customers','Going to Indonesia','Going to the US','Selling to government','Hardware','Founder wellbeing'];
+
+// x, y = station position; lab = where the name sits (b below, a above, r right, l left; ar/al/br/bl = diagonal corners, used at interchanges)
+const P = {
+  tan:      { name:'Tan Wei Ling', x:120, y:200, lab:'b', city:'Singapore', what:'Carbon accounting for regional shipping fleets.', hard:'Port data lives in PDFs and phone calls. She is rebuilding it one shipping line at a time.', help:['First customers','Selling to government'], looking:'An intro to someone at a major port authority.', by:'Grace Lim',
+              m:[{t:'Why shipping emissions are a data problem first',d:64,src:'Sunshine (sample) · Ep 4'}] },
+  arjun:    { name:'Arjun Menon', x:240, y:200, lab:'b', city:'Jakarta', what:'Rooftop solar financing for Indonesian small businesses.', hard:'Lending to shops with no credit history, in a market where he grew up an outsider.', help:['Going to Indonesia','Fundraising'], looking:'A co-founder who knows Bahasa legal docs.', by:'Victor Chen',
+              m:[{t:'What I got wrong about Indonesian SMEs',d:78,src:'His own podcast'},{t:'The first 50 rooftops',d:45,src:'Talk at a climate meetup'}], isNew:true },
+  nurul:    { name:'Nurul Huda', x:370, y:200, lab:'b', city:'Singapore', what:'Fermented protein for halal food makers.', hard:'Scale-up costs are brutal and every batch is a science project.', help:['Hardware','Hiring'], looking:'Food scientists who want to come home.', by:'Mei Chua', m:[] },
+  mei:      { name:'Mei Chua', x:500, y:200, lab:'ar', city:'Singapore', what:'Sodium-ion battery materials, spun out of a university lab.', hard:'Five years of research before a single sale. Explaining that to investors, again and again.', help:['Hardware','Fundraising','Hiring'], looking:'A first pilot customer in energy storage.', by:'Shiyan Koh',
+              m:[{t:'Leaving the lab without leaving the science',d:82,src:'Sunshine (sample) · Ep 2'},{t:'How to pitch a 10-year problem',d:58,src:'Sunshine (sample) · Ep 2'}] },
+  lucas:    { name:'Lucas Fernandez', x:630, y:200, lab:'b', city:'Ho Chi Minh City', what:'Checks that mangrove carbon credits are real.', hard:'Mud, satellites and sceptical buyers, often all on the same day.', help:['First customers'], looking:'Remote-sensing engineers.', by:'Tan Wei Ling',
+              m:[{t:'Walking a mangrove with a drone',d:51,src:'Conference talk'}] },
+  grace:    { name:'Grace Lim', x:760, y:200, lab:'ar', city:'London', what:'Climate angel. Runs Friday office hours for first-time founders.', hard:'Writing small cheques into long-horizon companies, and staying patient.', help:['Fundraising','Founder wellbeing'], looking:'More Southeast Asian climate founders to back.', by:'Kumar Pillai',
+              m:[{t:'What I look for in a climate founder',d:70,src:'Sunshine (sample) · Ep 5'}] },
+  hafiz:    { name:'Hafiz Rahman', x:880, y:200, lab:'b', city:'Singapore', what:'Retrofits that keep older flats cool without more aircon.', hard:'Every building is different and every contractor is busy.', help:['Selling to government'], looking:'Town council contacts.', by:'Amira Hassan', m:[] },
+
+  ethan:    { name:'Ethan Goh', x:500, y:60, lab:'r', city:'San Francisco', what:'Robot arms that pick oddly shaped items in warehouses.', hard:'Hardware margins, long sales cycles, and a team spread over two time zones.', help:['Hardware','Going to the US','Hiring'], looking:'Warehouses in Singapore willing to pilot.', by:'Victor Chen',
+              m:[{t:'Hardware is a team sport',d:66,src:'His own podcast'}], isNew:true },
+  siti:     { name:'Siti Rahmah', x:500, y:130, lab:'r', city:'Singapore', what:'Chips that resist quantum-era codebreaking.', hard:'A tiny talent pool and a customer base that moves slowly.', help:['Hiring','Selling to government'], looking:'Chip designers open to a startup.', by:'Mei Chua', m:[] },
+  kevin:    { name:'Kevin Ong', x:500, y:280, lab:'r', city:'Shenzhen', what:'Drones that inspect ships and cranes in busy ports.', hard:'Flying in airspace where every rule is different.', help:['Hardware','First customers'], looking:'Port operators in Malaysia.', by:'Ethan Goh',
+              m:[{t:'What Shenzhen taught me about speed',d:73,src:'Sunshine (sample) · Ep 3'}] },
+  farid:    { name:'Farid Ismail', x:500, y:360, lab:'br', city:'Singapore', what:'Imaging AI for rural clinics with no radiologist.', hard:'Getting clinical approval in four countries with four rulebooks.', help:['Selling to government','Fundraising'], looking:'Clinics in the Philippines.', by:'Jonathan Seah',
+              m:[{t:'The day a scan read itself',d:60,src:'Health summit talk'}] },
+
+  rachel:   { name:'Rachel Teo', x:140, y:360, lab:'b', city:'Singapore', what:'Care for new mums in the first 100 days.', hard:'Founding while also a new mum. She talks openly about both.', help:['Founder wellbeing','First customers'], looking:'Partners among private hospitals.', by:'Li Ting Ng',
+              m:[{t:'Building a company on four hours of sleep',d:88,src:'Sunshine (sample) · Ep 1'}], isNew:true },
+  priyanka: { name:'Priyanka Das', x:300, y:360, lab:'al', city:'Bangalore', what:'Trains community health workers over WhatsApp.', hard:'Teaching 20,000 people who have low data plans and no laptops.', help:['First customers','Hiring'], looking:'NGOs in Indonesia to partner with.', by:'Ravi Shankar',
+              m:[{t:'Teaching by voice note',d:55,src:'Her own podcast'}] },
+  ben:      { name:'Benjamin Koh', x:400, y:360, lab:'b', city:'Boston', what:'Drug discovery for rare childhood diseases.', hard:'Tiny patient groups, huge trial costs, families waiting.', help:['Going to the US','Fundraising'], looking:'Asian patient registries.', by:'Farid Ismail', m:[] },
+  aisha:    { name:'Aisha Mohamed', x:620, y:360, lab:'b', city:'Singapore', what:'Eldercare at home, run by a trained caregiver network.', hard:'Caregivers are underpaid. She is trying to fix that and stay in business.', help:['Hiring','Selling to government'], looking:'Community clubs to run pilots in.', by:'Amira Hassan',
+              m:[{t:'Who cares for the carers',d:69,src:'Sunshine (sample) · Ep 6'}] },
+  jon:      { name:'Dr Jonathan Seah', x:760, y:360, lab:'ar', city:'Singapore', what:'Doctor who helps healthtech founders get through regulators.', hard:'Saying "not yet" to founders he likes.', help:['Selling to government','First customers'], looking:'Founders a year before their first approval.', by:'Grace Lim',
+              m:[{t:'What regulators actually want to see',d:84,src:'Sunshine (sample) · Ep 5'}] },
+  clara:    { name:'Clara Wong', x:880, y:360, lab:'b', city:'Melbourne', what:'Mental health support for migrant workers.', hard:'Building trust in languages and cultures that are not her own.', help:['Founder wellbeing'], looking:'Dormitory operators.', by:'Aisha Mohamed', m:[] },
+
+  daniel:   { name:'Daniel Yeo', x:300, y:100, lab:'r', city:'Singapore', what:'Free coding school for ITE students.', hard:'Funding a free school, year after year.', help:['Hiring','First customers'], looking:'Companies that hire his graduates.', by:'Ravi Shankar',
+              m:[{t:'The student who out-coded me',d:47,src:'TEDx-style talk'}] },
+  hannah:   { name:'Hannah Low', x:300, y:270, lab:'r', city:'New York', what:'Reading tools for kids with dyslexia.', hard:'Selling to schools, one budget cycle at a time.', help:['Going to the US','First customers'], looking:'Singapore schools to pilot with.', by:'Joanne Sim', m:[] },
+  ravi:     { name:'Ravi Shankar', x:300, y:460, lab:'al', city:'Singapore', what:'Weekend maths clubs in void decks.', hard:'Volunteers come and go. The kids keep coming.', help:['Hiring','Founder wellbeing'], looking:'Tutors for Saturday mornings.', by:'Marcus de Souza',
+              m:[{t:'Maths at the void deck',d:52,src:'Sunshine (sample) · Ep 3'}], isNew:true },
+  joanne:   { name:'Joanne Sim', x:300, y:560, lab:'r', city:'Singapore', what:'Chemistry teacher making open-source lab kits.', hard:'Doing it at night after a full teaching day.', help:['Hardware'], looking:'A small manufacturer.', by:'Daniel Yeo', m:[] },
+
+  marcus:   { name:'Marcus de Souza', x:150, y:460, lab:'b', city:'Singapore', what:'A football league for people leaving prison.', hard:'Second chances are hard to fund and harder to sell.', help:['Hiring','Founder wellbeing'], looking:'Employers who will give someone a shot.', by:'Sean Tay',
+              m:[{t:'What a Sunday match does for a man',d:76,src:'His own podcast'}] },
+  fatimah:  { name:'Fatimah Yusof', x:410, y:460, lab:'b', city:'Kuala Lumpur', what:'Food rescue network across hawker centres.', hard:'Logistics at 11pm, every night.', help:['First customers'], looking:'Cold-chain partners.', by:'Ravi Shankar', m:[] },
+  sean:     { name:'Sean Tay', x:520, y:460, lab:'b', city:'Singapore', what:'Long-table dinners where founders sit with artists.', hard:'Keeping it small when everyone wants a seat.', help:['Founder wellbeing'], looking:'Hosts with big kitchens.', by:'Li Ting Ng',
+              m:[{t:'Why eight people is the right number',d:41,src:'Sunshine (sample) · Ep 6'}] },
+  liting:   { name:'Ng Li Ting', x:660, y:460, lab:'bl', city:'Singapore', what:'Peer groups for founders who are also parents.', hard:'Finding a meeting time that works for anyone with a toddler.', help:['Founder wellbeing','Fundraising'], looking:'More dads to join.', by:'Rachel Teo',
+              m:[{t:'The group chat that kept me going',d:63,src:'Sunshine (sample) · Ep 1'}] },
+  zack:     { name:'Zack Pereira', x:800, y:460, lab:'b', city:'Berlin', what:'Runs Singaporean meetups across Europe.', hard:'Doing it as a volunteer, in six cities.', help:['Hiring','Going to the US'], looking:'Hosts in Amsterdam and Paris.', by:'Grace Lim', m:[] },
+  amira:    { name:'Amira Hassan', x:920, y:460, lab:'a', city:'Singapore', what:'Helps companies design for disabled users.', hard:'Getting budget for something that should be default.', help:['First customers'], looking:'Product teams ready to test.', by:'Aisha Mohamed',
+              m:[{t:'Accessibility is a growth problem',d:57,src:'Conference talk'}] },
+
+  victor:   { name:'Victor Chen', x:760, y:90, lab:'r', city:'San Francisco', what:'Ex-operator who helps SEA founders land in the US.', hard:'Most founders ask too late. He wants them to ask earlier.', help:['Going to the US','Fundraising','Hiring'], looking:'Founders 6 months before a US move.', by:'Grace Lim',
+              m:[{t:'Your first 90 days in San Francisco',d:80,src:'His own podcast'}] },
+  elaine:   { name:'Elaine Toh', x:760, y:280, lab:'r', city:'Singapore', what:'Part-time CFO for pre-seed companies.', hard:'Telling founders their runway is shorter than they think.', help:['Fundraising'], looking:'Founders before their first raise.', by:'Kumar Pillai',
+              m:[{t:'The spreadsheet every founder skips',d:59,src:'Sunshine (sample) · Ep 4'}], isNew:true },
+  // Yishun: people exploring ideas (explore:true changes the card labels)
+  jasmine:  { name:'Jasmine Lee', x:110, y:670, lab:'b', explore:true, city:'Singapore', what:'Ways to protect older folks from scams, after her dad nearly lost his savings.', hard:'Is this a company, a nonprofit, or a feature a bank should build?', help:['Fundraising'], looking:'Anyone who has built for seniors.', by:'Aisha Mohamed',
+              m:[{t:'The phone call that started this',d:54,src:'Sunshine (sample) · Ep 7'}], isNew:true },
+  irfan:    { name:'Irfan Aziz', x:260, y:670, lab:'b', explore:true, city:'Singapore', what:'Just finished NS. Tinkering with voice ordering for hawker stalls.', hard:'Will a busy stall owner trust a tablet at lunch rush?', help:['Hardware'], looking:'A hawker who will let him test for a week.', by:'Daniel Yeo', m:[] },
+  wenhui:   { name:'Goh Wen Hui', x:410, y:670, lab:'b', explore:true, city:'Taipei', what:'Lab research on growing coral faster, for reef repair.', hard:'Could this ever pay for itself, or is it always grant-funded?', help:['Hardware'], looking:'Marine biologists and reef divers.', by:'Mei Chua', m:[] },
+  nikhil:   { name:'Nikhil Rao', x:560, y:670, lab:'b', explore:true, city:'London', what:'Shut down his logistics startup in June. Looking at what comes next.', hard:'Which problem is worth the next five years?', help:['Hiring','Fundraising'], looking:'Coffee with people who started a second time.', by:'Grace Lim',
+              m:[{t:'What shutting down taught me',d:72,src:'Sunshine (sample) · Ep 7'}] },
+  chloe:    { name:'Chloe Tan', x:710, y:670, lab:'b', explore:true, city:'Singapore', what:'Uni student making a board game that teaches climate trade-offs.', hard:'Game, classroom tool, or both?', help:['First customers'], looking:'Teachers to playtest it.', by:'Ravi Shankar', m:[] },
+  samuel:   { name:'Dr Samuel Lim', x:860, y:670, lab:'b', explore:true, city:'Singapore', what:'Retired surgeon working out his second act.', hard:'Mentor, angel, or found something himself?', help:['Founder wellbeing','Selling to government'], looking:'Healthtech founders who want a sounding board.', by:'Jonathan Seah',
+              m:[{t:'Starting over at 64',d:66,src:'His own podcast'}] },
+
+  kumar:    { name:'Kumar Pillai', x:660, y:560, lab:'r', city:'Singapore', what:'Angel who writes first cheques for hardware founders.', hard:'Hardware takes longer than anyone expects. He waits.', help:['Hardware','Fundraising'], looking:'Robotics and energy founders.', by:'Shiyan Koh', m:[] },
+};
+
+// ---------- Changi: people abroad ----------
+const IATA = { 'Jakarta':'CGK', 'Ho Chi Minh City':'SGN', 'London':'LHR', 'San Francisco':'SFO', 'Shenzhen':'SZX', 'Bangalore':'BLR',
+  'Boston':'BOS', 'Melbourne':'MEL', 'New York':'JFK', 'Kuala Lumpur':'KUL', 'Berlin':'BER', 'Taipei':'TPE' };
+// Opt-in only: people choose to post a trip home
+const ARRIVALS = [
+  { id:'grace',  dates:'12–20 Jan', note:'Open to coffee' },
+  { id:'nikhil', dates:'28 Jan–2 Feb', note:'Happy to talk about shutting down well' },
+  { id:'victor', dates:'3–9 Feb', note:'Running office hours on the 6th' },
+];
+
+// ---------- Helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+const ICON_PLAY  = '<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>';
+
+// Station codes, MRT style: line code + stop number (e.g. CM4)
+const linesOf = id => Object.keys(LINES).filter(k => LINES[k].stops.includes(id));
+const codesOf = id => linesOf(id).map(k => ({ k, code: k + (LINES[k].stops.indexOf(id) + 1) }));
+
+let selected = 'mei';
+let helpFilter = null;
+let cityFilter = null;
+let ridingLine = null;
+
+// ---------- Map ----------
+function drawMap() {
+  const svg = $('#map');
+  let out = '';
+  // Yishun: hatched open area at the bottom, no track
+  out += `<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatch-line" x1="0" y1="0" x2="0" y2="9" stroke-width="2"/></pattern></defs>
+    <g class="zone${ridingLine && ridingLine !== 'YS' ? ' dim' : ''}">
+      <rect x="30" y="602" width="940" height="108" rx="18"/>
+      <text class="zt" x="52" y="628">YISHUN</text>
+      <text class="zs" x="118" y="628">Exploring ideas. Not on a line yet. Anything can happen here.</text>
+    </g>`;
+  for (const [k, L] of Object.entries(LINES)) {
+    if (L.open) continue;
+    const d = L.stops.map((id, i) => (i ? 'L' : 'M') + P[id].x + ' ' + P[id].y).join(' ');
+    const dim = ridingLine && ridingLine !== k;
+    out += `<path class="line-path${dim ? ' dim' : ''}" d="${d}" style="stroke:${L.color}"/>`;
+  }
+  for (const [id, p] of Object.entries(P)) {
+    const ls = linesOf(id);
+    const ix = ls.length > 1;
+    const matchHelp = (!helpFilter || p.help.includes(helpFilter)) && (!cityFilter || p.city === cityFilter);
+    const matchLine = !ridingLine || ls.includes(ridingLine);
+    const cls = ['stn', ix ? 'ix' : '', ls.includes('YS') ? 'ys' : '', id === selected ? 'sel' : '', (!matchHelp || !matchLine) ? 'dim' : '', ((helpFilter || cityFilter) && matchHelp) ? 'hit' : ''].join(' ');
+    const col = LINES[ls[0]].color;
+    const r = ix ? 11 : 8;
+    const off = { b: [0, r + 17, 'middle'], a: [0, -(r + 9), 'middle'], r: [r + 8, 4, 'start'], l: [-(r + 8), 4, 'end'],
+      ar: [r + 4, -(r + 4), 'start'], al: [-(r + 4), -(r + 4), 'end'], br: [r + 4, r + 15, 'start'], bl: [-(r + 4), r + 15, 'end'] }[p.lab];
+    out += `<g class="${cls}" data-id="${id}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${esc(p.city)}">
+      ${p.isNew ? `<circle class="pulse" cx="${p.x}" cy="${p.y}" r="${r}" style="stroke:${col}"/>` : ''}
+      ${id === selected ? `<circle class="ring" cx="${p.x}" cy="${p.y}" r="${r + 6}"/>` : ''}
+      <circle class="dot" cx="${p.x}" cy="${p.y}" r="${r}" style="stroke:${ix ? '' : col}"/>
+      <text x="${p.x + off[0]}" y="${p.y + off[1]}" text-anchor="${off[2]}">${esc(p.name)}${IATA[p.city] ? ` <tspan class="iata">${IATA[p.city]}</tspan>` : ''}</text>
+    </g>`;
+  }
+  svg.innerHTML = out;
+}
+
+$('#map').addEventListener('click', e => {
+  const g = e.target.closest('.stn'); if (g) select(g.dataset.id);
+});
+$('#map').addEventListener('keydown', e => {
+  const g = e.target.closest('.stn');
+  if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(g.dataset.id); }
+});
+
+function select(id) {
+  selected = id;
+  drawMap();
+  $('#panel').innerHTML = cardHTML(id);
+}
+
+function drawLegend() {
+  $('#legend').innerHTML = Object.entries(LINES).map(([k, L]) => `
+    <span class="leg"><span class="bar${L.open ? ' dash' : ''}" style="background:${L.color}"></span>${L.name}
+      <button data-ride="${k}" aria-label="${L.open ? 'Wander Yishun' : 'Ride the ' + L.name + ' line'}">${ridingLine === k ? (L.open ? 'Wandering' : 'Riding') : (L.open ? 'Wander ▸' : 'Ride ▸')}</button></span>`).join('');
+}
+$('#legend').addEventListener('click', e => {
+  const b = e.target.closest('[data-ride]'); if (b) rideLine(b.dataset.ride);
+});
+
+function drawHelp() {
+  $('#helpbar').innerHTML = '<span class="lbl">I need help with</span>' + HELP.map(h =>
+    `<button class="chip" aria-pressed="${helpFilter === h}" data-help="${esc(h)}">${esc(h)}</button>`).join('');
+}
+$('#helpbar').addEventListener('click', e => {
+  const b = e.target.closest('[data-help]'); if (!b) return;
+  helpFilter = helpFilter === b.dataset.help ? null : b.dataset.help;
+  drawHelp(); drawMap();
+});
+
+function drawChangi() {
+  const counts = {};
+  for (const p of Object.values(P)) if (IATA[p.city]) counts[p.city] = (counts[p.city] || 0) + 1;
+  const cities = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+  const abroad = Object.values(counts).reduce((a, b) => a + b, 0);
+  const deps = cities.map(c => `<button class="row" data-city="${esc(c)}" aria-pressed="${cityFilter === c}">
+      <span>${IATA[c]}</span><span>${esc(c)}</span><span class="n">${String(counts[c]).padStart(2, '0')}</span></button>`).join('');
+  const arrs = ARRIVALS.map(a => `<button class="row arr" data-arrive="${a.id}">
+      <span>${esc(P[a.id].name)} <span class="meta">from ${esc(P[a.id].city)} · ${esc(a.note)}</span></span><span class="n">${esc(a.dates)}</span></button>`).join('');
+  $('#changi').innerHTML = `
+    <div class="intro-line"><b>CHANGI</b><span>${abroad} of ${Object.keys(P).length} people live abroad. They stay on their lines. Tap a city to light them up.</span></div>
+    <div><h3><span>DEPARTURES · WHERE WE ARE</span><span>PEOPLE</span></h3><div class="rows">${deps}</div></div>
+    <div><h3><span>ARRIVALS · FLYING HOME SOON</span><span>DATES</span></h3><div class="rows">${arrs}</div>
+      <p class="fine">Only shown if they opt in. Tap a name to see their card.</p></div>`;
+}
+$('#changi').addEventListener('click', e => {
+  const c = e.target.closest('[data-city]');
+  if (c) { cityFilter = cityFilter === c.dataset.city ? null : c.dataset.city; drawChangi(); drawMap(); return; }
+  const a = e.target.closest('[data-arrive]');
+  if (a) select(a.dataset.arrive);
+});
+
+// ---------- Person card ----------
+function cardHTML(id) {
+  const p = P[id];
+  const codes = codesOf(id).map(c => `<span class="code" style="background:${LINES[c.k].color}">${c.code}</span>`).join('');
+  const lineNames = linesOf(id).map(k => LINES[k].name).join(' + ');
+  const moments = p.m.length
+    ? p.m.map((m, i) => {
+        const on = nowKey() === id + ':' + i;
+        return `<div class="moment${on ? ' playing' : ''}">
+          <button class="play" data-play="${id}:${i}" aria-label="Play ${esc(m.t)}">${on && playing ? ICON_PAUSE : ICON_PLAY}</button>
+          <div style="min-width:0"><div class="mt">${esc(m.t)}${p.isNew && i === 0 ? '<span class="new">NEW</span>' : ''}</div>
+          <div class="ms">${fmt(m.d)} · ${esc(m.src)}</div></div></div>`;
+      }).join('')
+    : `<p class="ms" style="margin:0">No moments yet. ${esc(p.name.split(' ')[0])} can add a talk or podcast with one link.</p>`;
+  return `<article class="card">
+    <div class="codes">${codes}</div>
+    <div><h2>${esc(p.name)}</h2><div class="city">${esc(p.city)} · ${lineNames}</div></div>
+    <div class="field"><h3>${p.explore ? 'Exploring' : 'Working on'}</h3><p>${esc(p.what)}</p></div>
+    <div class="field"><h3>${p.explore ? 'The open question' : "Why it's hard"}</h3><p>${esc(p.hard)}</p></div>
+    ${(() => { const a = ARRIVALS.find(x => x.id === id); return a ? `<div class="home-note">✈ In Singapore ${esc(a.dates)} · ${esc(a.note)}</div>` : ''; })()}
+    <div class="field"><h3>Can help with</h3><div class="helps">${p.help.map(h => `<span>${esc(h)}</span>`).join('')}</div></div>
+    <div class="field"><h3>Looking for</h3><p>${esc(p.looking)}</p></div>
+    <div class="field"><h3>Moments</h3><div class="moments">${moments}</div></div>
+    <div class="nom"><span>Nominated by ${esc(p.by)}</span>
+      <span class="intro-slot"><button class="intro" data-intro="${id}">Ask for an intro</button></span></div>
+  </article>`;
+}
+
+document.addEventListener('click', e => {
+  const pb = e.target.closest('[data-play]');
+  if (pb) {
+    const [id, i] = pb.dataset.play.split(':');
+    if (nowKey() === pb.dataset.play) { togglePlay(); }
+    else { ridingLine = null; queue = [{ id, i: +i }]; qi = 0; start(); drawLegend(); drawMap(); }
+    return;
+  }
+  const ib = e.target.closest('[data-intro]');
+  if (ib) {
+    ib.parentElement.innerHTML = `<span class="intro-note">Sent. ${esc(P[ib.dataset.intro].name.split(' ')[0])} says yes first, then you're both introduced.</span>`;
+  }
+});
+
+// ---------- Now playing (simulated) ----------
+let queue = [], qi = 0, t = 0, playing = false, timer = null;
+const cur = () => queue[qi];
+const nowKey = () => cur() ? cur().id + ':' + cur().i : null;
+
+function rideLine(k) {
+  if (ridingLine === k) { ridingLine = null; stop(); drawLegend(); drawMap(); updateNP(); return; }
+  ridingLine = k;
+  queue = LINES[k].stops.filter(id => P[id].m.length).map(id => ({ id, i: 0 }));
+  qi = 0;
+  drawLegend();
+  start();
+}
+function start() {
+  t = 0; playing = true;
+  clearInterval(timer);
+  timer = setInterval(tick, 250);
+  const c = cur(); if (c && c.id !== selected) select(c.id); else refresh();
+  updateNP();
+}
+function stop() { playing = false; clearInterval(timer); queue = []; qi = 0; t = 0; }
+function togglePlay() {
+  if (!cur()) return;
+  playing = !playing;
+  if (playing) timer = setInterval(tick, 250); else clearInterval(timer);
+  refresh(); updateNP();
+}
+function next() {
+  if (qi < queue.length - 1) { qi++; start(); }
+  else { const was = ridingLine; stop(); ridingLine = null; drawLegend(); drawMap(); refresh(); updateNP(was ? 'Line finished. Pick another line or a moment.' : null); }
+}
+function tick() {
+  const c = cur(); if (!c) return;
+  t += 0.25;
+  if (t >= P[c.id].m[c.i].d) return next();
+  updateNP();
+}
+function refresh() { $('#panel').innerHTML = cardHTML(selected); if (!$('#view-shuffle').hidden) $('#shufcard').innerHTML = cardHTML(shufId); }
+function updateNP(msg) {
+  const c = cur();
+  $('#np-play').innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+  $('#np-play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  if (!c) {
+    $('#np-title').textContent = 'Nothing playing yet';
+    $('#np-sub').textContent = msg || 'Tap a moment, or ride a line to hear one voice from each station.';
+    $('#np-prog').style.width = '0'; $('#np-time').textContent = '0:00 / 0:00'; return;
+  }
+  const m = P[c.id].m[c.i];
+  $('#np-title').textContent = m.t;
+  $('#np-sub').textContent = P[c.id].name + ' · ' + m.src + (ridingLine ? ` · ${LINES[ridingLine].open ? 'Wandering Yishun' : 'Riding the ' + LINES[ridingLine].name + ' line'}, ${qi + 1} of ${queue.length}` : '');
+  $('#np-prog').style.width = (100 * t / m.d) + '%';
+  $('#np-time').textContent = fmt(t) + ' / ' + fmt(m.d);
+}
+$('#np-play').addEventListener('click', togglePlay);
+$('#np-next').addEventListener('click', () => { if (cur()) next(); });
+
+// ---------- Shuffle ----------
+const ids = Object.keys(P);
+let order = [], oi = 0, shufId = null;
+function reshuffle() { order = ids.slice().sort(() => Math.random() - 0.5); oi = 0; }
+function shufNext() { if (oi >= order.length) reshuffle(); shufId = order[oi++]; $('#shufcard').innerHTML = cardHTML(shufId); }
+$('#shuf-next').addEventListener('click', shufNext);
+$('#shuf-map').addEventListener('click', () => { show('map'); select(shufId); });
+
+// ---------- Tabs ----------
+function show(view) {
+  $('#view-map').hidden = view !== 'map';
+  $('#view-map').style.display = view === 'map' ? 'flex' : 'none';
+  $('#view-shuffle').hidden = view !== 'shuffle';
+  $('#tab-map').setAttribute('aria-selected', view === 'map');
+  $('#tab-shuffle').setAttribute('aria-selected', view === 'shuffle');
+  if (view === 'shuffle' && !shufId) shufNext();
+  if (location.hash.slice(1) !== view) history.replaceState(null, '', '#' + view);
+}
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-view]'); if (b) show(b.dataset.view);
+});
+window.addEventListener('hashchange', () => show(location.hash === '#shuffle' ? 'shuffle' : 'map'));
+
+// ---------- Boot ----------
+reshuffle();
+drawHelp(); drawChangi(); drawLegend(); select(selected); updateNP();
+show(location.hash === '#shuffle' ? 'shuffle' : 'map');
+</script>
+
+</body>
+</html>
