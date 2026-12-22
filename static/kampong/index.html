@@ -63,6 +63,8 @@ body {
 header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
 .brand h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 5vw, 44px); line-height: 1; margin: 0; letter-spacing: -0.02em; }
 .brand p { margin: 6px 0 0; color: var(--muted); max-width: 52ch; }
+.nominate { margin: 10px 0 0; font-size: 14px; color: var(--ink); }
+.nominate a { color: var(--fs); font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .proto { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border: 1px dashed var(--rule); border-radius: 4px; padding: 3px 7px; display: inline-block; margin-top: 8px; }
 
 .tabs { display: inline-flex; background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 4px; gap: 4px; }
@@ -183,6 +185,7 @@ svg.map { display: block; width: 100%; min-width: 700px; height: auto; }
       <h1>The Kampong</h1>
       <p>Singapore-linked people doing hard things, and helping each other do them.</p>
       <span class="proto">Prototype · 36 made-up people · simulated audio</span>
+      <p class="nominate">Know someone working on something cool who should be on here? Tell me on X: <a href="https://x.com/shiyankoh" target="_blank" rel="noopener">@shiyankoh</a></p>
     </div>
     <div class="tabs" role="tablist">
       <button id="tab-map" role="tab" aria-selected="true" data-view="map">Map</button>
